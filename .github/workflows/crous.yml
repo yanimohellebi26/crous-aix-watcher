@@ -1,0 +1,40 @@
+name: Surveillance logement CROUS
+
+# Tourne 24/7 sur les serveurs GitHub — aucun PC allume requis.
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # toutes les 15 minutes (heure UTC)
+  workflow_dispatch: {}       # bouton "Run workflow" pour tester a la main
+
+# Une seule execution a la fois (evite les emails en double si un run traine).
+concurrency:
+  group: crous-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Restaure le fichier d'etat de la derniere execution (logements deja vus).
+      # La cle contient run_id (toujours unique) => la sauvegarde reussit tjrs ;
+      # restore-keys recupere le cache le plus recent.
+      - name: Restaurer l'etat
+        uses: actions/cache@v4
+        with:
+          path: state.json
+          key: crous-state-${{ github.run_id }}
+          restore-keys: |
+            crous-state-
+
+      - name: Verifier les logements
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          SEARCH_LABEL: Aix-en-Provence
+          BOUNDS: 5.2694745,43.6259224,5.5063013,43.4461058
+          PRICE_MAX: "100000"
+          OCCUPATION_MODES: alone
+        run: python3 crous_watch.py --once
