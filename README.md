@@ -9,6 +9,30 @@ prévient uniquement pour les **nouveaux** logements (pas de spam).
 - **3 façons de le lancer** : PC local, Planificateur de tâches Windows, ou
   GitHub Actions (24/7, gratuit, **sans PC allumé**).
 
+```mermaid
+flowchart LR
+    cron["GitHub Actions<br/>toutes les 15 min"] --> script["crous_watch.py"]
+    script -->|"1. numéro de recherche en cours"| home["Page d'accueil<br/>du CROUS"]
+    script -->|"2. zone, loyer, type"| api["API de recherche<br/>du CROUS"]
+    script <-->|"3. logements déjà vus"| state[("state.json<br/>cache Actions")]
+    script -->|"4. seulement s'il y a du nouveau"| mail["E-mail<br/>Gmail SMTP"]
+```
+
+Sortie réelle du 22 décembre 2026 (`python crous_watch.py --once --dry-run`) :
+
+```text
+[2026-12-22 13:04:14] 2 logement(s) dispo, dont 2 nouveau(x).
+[2026-12-22 13:04:14]   NOUVEAU: STUDIO | residence: CITE INTERNATIONALE | Aix-Marseille Avignon | 17.8-19.3 m² | 322 €/mois | Rue de Cuques - 13621 AIX EN PROVENCE cedex 01
+[2026-12-22 13:04:14]   NOUVEAU: T1 | residence: RESIDENCE LA VERDIERE | Aix-Marseille Avignon | 16.64-27.84 m² | 355 €/mois | 23 bis, Rue de la Verdière ZAC Jas de Bouffan - 13090 Aix-en-Provence
+[2026-12-22 13:04:14] (--dry-run : email non envoye)
+```
+
+**Le piège rencontré.** Le site change le numéro de sa recherche au fil des
+campagnes (`/tools/47`, puis `/tools/48`). L'ancien numéro continue de répondre,
+avec « 0 logement » et sans erreur : l'alerte se taisait alors que des logements
+étaient libres. Le script lit maintenant ce numéro sur la page d'accueil à chaque
+passage, et échoue de façon visible si la réponse n'a plus la forme attendue.
+
 ---
 
 ## 1. Créer le mot de passe d'application Gmail
@@ -72,6 +96,10 @@ Le script tourne sur les serveurs de GitHub, gratuitement, toutes les 15 min.
 >
 > Note : le cron GitHub est en **UTC** et peut être décalé de quelques minutes
 > quand leurs serveurs sont chargés.
+>
+> Dans un dépôt public, GitHub **suspend le cron après 60 jours sans activité**.
+> Pour le relancer : onglet **Actions** → *Surveillance logement CROUS* →
+> **Enable workflow**, ou `gh workflow enable crous.yml`.
 
 ---
 
@@ -99,3 +127,20 @@ Tout est piloté par variables d'environnement (voir `.env.example`) :
   par des `,`).
 - `SEARCH_LABEL` : le nom affiché dans l'email.
 - `PRICE_MAX` : loyer maximum en euros.
+- `OCCUPATION_MODES` : `alone`, `couple`, `house_sharing`, ou vide pour tout.
+- `TOOL_ID` : force le numéro de recherche du site si la détection échoue.
+
+---
+
+## Tests
+
+```bash
+python -m unittest discover tests
+```
+
+Ils tournent hors ligne, sans appel au CROUS ni e-mail, et à chaque push dans
+GitHub Actions (Python 3.9 et 3.13).
+
+## Licence
+
+[MIT](LICENSE)
