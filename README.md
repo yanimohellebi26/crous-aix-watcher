@@ -1,5 +1,7 @@
 # Alerte logement CROUS — Aix-en-Provence
 
+> **In English.** Rooms in CROUS student housing in Aix-en-Provence appear at any time of day. This script asks the public search API every 15 minutes and sends an email when a new room appears in the area. It uses nothing beyond the Python standard library and runs for free on GitHub Actions, with no computer left on. It only warns you: booking is still done by hand, on the official site. There is no online demo.
+
 Envoie un **email** dès qu'un logement CROUS se **libère** dans la zone recherchée
 (par défaut Aix-en-Provence). Le script interroge l'API publique du site
 [trouverunlogement.lescrous.fr](https://trouverunlogement.lescrous.fr) et te
