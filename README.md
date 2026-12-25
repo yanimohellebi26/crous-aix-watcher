@@ -5,6 +5,12 @@ Envoie un **email** dès qu'un logement CROUS se **libère** dans la zone recher
 [trouverunlogement.lescrous.fr](https://trouverunlogement.lescrous.fr) et te
 prévient uniquement pour les **nouveaux** logements (pas de spam).
 
+![E-mail d'alerte : deux nouveaux logements à Aix-en-Provence, un studio à 322 € et un T1 à 355 € par mois](docs/alerte.png)
+
+Message composé par le script à partir des deux logements relevés le 22 décembre
+2026, affiché en local avec des adresses d'exemple. En usage réel, chaque logement
+est suivi du lien vers sa fiche ; il manque ici, car le relevé ne l'avait pas gardé.
+
 - **Zéro dépendance** : Python 3.9+ et la bibliothèque standard uniquement.
 - **3 façons de le lancer** : PC local, Planificateur de tâches Windows, ou
   GitHub Actions (24/7, gratuit, **sans PC allumé**).
