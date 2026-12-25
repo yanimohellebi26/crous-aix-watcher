@@ -163,9 +163,12 @@ class FormatTest(unittest.TestCase):
         with mock.patch.dict(os.environ, env), mock.patch.object(cw.smtplib, "SMTP_SSL") as smtp, \
                 redirect_stdout(out):
             cw.send_email([{**LISTING, "url": "https://example.com/227"}], "Aix")
-        msg = smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
-        self.assertEqual(msg["To"], "b@example.com")
-        self.assertIn("https://example.com/227", msg.get_content())
+            cw.send_email([LISTING, LISTING], "Aix")
+        one, two = (c.args[0] for c in smtp.return_value.__enter__.return_value.send_message.call_args_list)
+        self.assertEqual(one["To"], "b@example.com")
+        self.assertIn("https://example.com/227", one.get_content())
+        self.assertIn("1 nouveau logement disponible à Aix !", one.get_content())
+        self.assertIn("2 nouveaux logements disponibles à Aix !", two.get_content())
         self.assertNotIn("example.com", out.getvalue(), "pas d'adresse dans les journaux publics")
 
 

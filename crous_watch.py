@@ -243,9 +243,9 @@ def send_email(new_items: list[dict], label: str) -> None:
     plural = "s" if count > 1 else ""
     subject = f"🏠 {count} logement{plural} CROUS dispo — {label}"
     text = (
-        f"{count} nouveau{plural} logement{plural} disponible{plural} a {label} !\n\n"
+        f"{count} nouveau{'x' if count > 1 else ''} logement{plural} disponible{plural} à {label} !\n\n"
         + "\n".join(f"  • {ln}" for ln in lines)
-        + f"\n\nReserver vite : {BASE_URL}\n"
+        + f"\n\nRéserver vite : {BASE_URL}\n"
     )
 
     msg = EmailMessage()
